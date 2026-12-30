@@ -1,0 +1,22 @@
+<view>
+  <view class="tabs row">
+    <view wx:for="{{tabs}}" wx:key="*this" class="tab {{status===item?'on':''}}" data-v="{{item}}" bindtap="pick">{{item}}</view>
+  </view>
+  <view class="card between">
+    <view class="muted">共 {{total}} 条 · 默认「仅看我」</view>
+    <switch checked="{{onlyMe}}" bindchange="toggleMe" color="#165DFF" />
+  </view>
+  <view class="card" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="open">
+    <view class="between">
+      <view class="tag {{item.level==='重大'?'tag-red':'tag-orange'}}">{{item.level || '一般'}}</view>
+      <text class="tag {{item.status==='审核通过'?'tag-green':'tag-blue'}}">{{item.status}}</text>
+    </view>
+    <view style="font-weight:600;margin-top:14rpx;font-size:28rpx">{{item.title}}</view>
+    <view class="muted" style="margin-top:10rpx">{{item.code}} · {{item.area}} · {{item.owner}}</view>
+    <view class="between" style="margin-top:10rpx">
+      <text class="muted">截止 {{item.dueDate}}</text>
+      <text wx:if="{{item.overdue}}" class="danger" style="font-weight:600">已超期</text>
+    </view>
+  </view>
+  <view class="card" wx:if="{{!rows.length}}"><view class="muted">暂无隐患记录</view></view>
+</view>

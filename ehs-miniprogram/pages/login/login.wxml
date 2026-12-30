@@ -1,0 +1,47 @@
+<view class="login-wrap">
+  <view class="brand">
+    <view class="logo">EHS</view>
+    <view class="brand-title">EHS平台</view>
+    <view class="brand-sub">与您一同开启数字化安全的新篇章</view>
+  </view>
+
+  <view class="card login-card">
+    <view class="tabs row">
+      <view wx:for="{{tabs}}" wx:key="*this" class="tab {{active===item?'on':''}}" data-tab="{{item}}" bindtap="switchTab">{{item}}</view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">{{active==='账号密码'?'账号 / 手机号':'手机号'}}</view>
+      <input class="form-input" placeholder="请输入账号或手机号" value="{{username}}" bindinput="onUsername" />
+    </view>
+
+    <view class="form-item" wx:if="{{active==='账号密码'}}">
+      <view class="form-label">密码</view>
+      <view class="pwd-box">
+        <input class="form-input" password="{{!showPwd}}" placeholder="请输入密码" value="{{password}}" bindinput="onPassword" />
+        <view class="pwd-eye" bindtap="togglePwd">{{showPwd ? '隐藏' : '显示'}}</view>
+      </view>
+    </view>
+
+    <view class="form-item" wx:else>
+      <view class="form-label">验证码</view>
+      <view class="row">
+        <input class="form-input" style="flex:1" placeholder="请输入 6 位验证码" value="{{code}}" bindinput="onCode" />
+        <view class="code-btn" bindtap="sendCode">获取验证码</view>
+      </view>
+    </view>
+
+    <button class="login-btn" bindtap="doLogin" loading="{{loading}}">登 录</button>
+
+    <view class="demo-box">
+      <view class="demo-tip">演示账号：admin / ehs / worker · 密码 123456</view>
+      <view class="demo-actions">
+        <view class="demo-btn" bindtap="quickLogin" data-u="admin">主管理员</view>
+        <view class="demo-sep"></view>
+        <view class="demo-btn" bindtap="quickLogin" data-u="worker">一线成员</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="footer">© 2026 EHS平台 · HSE 一体化管理平台</view>
+</view>

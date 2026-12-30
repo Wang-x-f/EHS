@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "业务台账",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#F4F7FC",
+  "backgroundTextStyle": "dark",
+  "usingComponents": {}
+}

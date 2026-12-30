@@ -1,0 +1,30 @@
+<view wx:if="{{detail}}">
+  <view class="card">
+    <view class="between">
+      <text class="tag tag-blue">{{detail.code}}</text>
+      <text class="tag {{detail.signStatus==='已签到'?'tag-green':'tag-orange'}}">{{detail.signStatus || detail.status}}</text>
+    </view>
+    <view class="title" style="margin-top:16rpx">{{detail.title}}</view>
+    <view class="muted" style="margin-top:12rpx">{{detail.hours || 4}} 学时 · {{detail.owner || '培训管理员'}} · {{detail.dueDate || '时间待定'}}</view>
+    <view class="muted" style="margin-top:8rpx">{{detail.location || '培训地点待定'}}</view>
+  </view>
+
+  <view class="card">
+    <view class="title" style="margin-bottom:14rpx">报名与签到</view>
+    <view class="muted" style="margin-bottom:16rpx">报名后可通过扫码现场签到；签到记录写入服务端台账与审计日志。</view>
+    <view class="row" style="gap:16rpx;flex-wrap:wrap" wx:if="{{detail.status==='进行中'}}">
+      <button size="mini" class="btn-primary" bindtap="enroll">{{detail.enrollStatus === '已报名' ? '已报名' : '报名参训'}}</button>
+      <button size="mini" bindtap="signIn">扫码签到</button>
+    </view>
+    <view class="muted" wx:else>当前状态「{{detail.status}}」不可报名 / 签到，仅「进行中」培训开放。</view>
+  </view>
+
+  <view class="card">
+    <view class="title" style="margin-bottom:14rpx">培训记录</view>
+    <view wx:for="{{detail.timeline}}" wx:key="id" style="border-left:4rpx solid #E5E8F0;padding:0 0 20rpx 20rpx;margin-left:8rpx">
+      <view style="font-weight:600">{{item.action}} {{item.toStatus}}</view>
+      <view class="muted">{{item.operatorName}} · {{item.createTime}}</view>
+      <view wx:if="{{item.comment}}" style="margin-top:6rpx">{{item.comment}}</view>
+    </view>
+  </view>
+</view>

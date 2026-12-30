@@ -1,0 +1,45 @@
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 99;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 110rpx;
+  padding: 10rpx 12rpx calc(10rpx + env(safe-area-inset-bottom));
+  box-sizing: content-box;
+  background: #fff;
+  border-top: 1rpx solid #EEF1F5;
+  box-shadow: 0 -8rpx 24rpx rgba(20, 42, 82, .05);
+}
+.tab-item {
+  width: 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #86909C;
+  font-size: 20rpx;
+}
+.tab-item image { width: 48rpx; height: 48rpx; margin-bottom: 4rpx; }
+.tab-item.active { color: #165DFF; font-weight: 600; }
+.report-wrap { width: 20%; display: flex; justify-content: center; }
+.report-btn {
+  width: 92rpx;
+  height: 92rpx;
+  margin-top: -46rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2F7BFF, #165DFF);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 24rpx rgba(22, 93, 255, .32);
+  border: 6rpx solid #fff;
+  box-sizing: content-box;
+}
+.report-plus { font-size: 42rpx; line-height: 42rpx; font-weight: 300; }
+.report-text { font-size: 18rpx; line-height: 22rpx; margin-top: 2rpx; }

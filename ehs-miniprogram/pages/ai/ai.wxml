@@ -1,0 +1,75 @@
+<view class="page ai-page">
+  <view class="section">
+    <view class="panel ai-notice">
+      <view class="ai-notice-head">
+        <view class="ai-logo">EHS</view>
+        <view class="ai-heading">
+          <view class="section-title">EHS 安全助手</view>
+          <view class="muted ai-company">{{companyName}}{{userName ? ' · ' + userName : ''}}</view>
+        </view>
+        <button class="ai-clear" size="mini" bindtap="clearChat">清空</button>
+      </view>
+      <view class="ai-disclaimer"><text class="tag tag-orange">演示问答</text>不替代专业安全判断</view>
+    </view>
+  </view>
+
+  <view class="section ai-prompts">
+    <view class="muted ai-prompts-title">你可以这样问</view>
+    <view class="ai-preset-list">
+      <view
+        wx:for="{{presets}}"
+        wx:key="*this"
+        class="ai-preset"
+        data-question="{{item}}"
+        hover-class="ai-preset-hover"
+        bindtap="onPreset"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <scroll-view class="chat-scroll" scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{scrollIntoView}}" scroll-with-animation>
+    <view wx:if="{{messages.length === 0}}" class="empty chat-empty">还没有对话，选择一个预设问题或输入你的安全问题</view>
+
+    <block wx:for="{{messages}}" wx:key="id">
+      <view wx:if="{{item.role === 'assistant'}}" id="message-{{item.id}}" class="chat-row chat-row-assistant">
+        <view class="chat-avatar">EHS</view>
+        <view class="chat-bubble chat-bubble-assistant">{{item.text}}</view>
+        <view class="avatar-spacer"></view>
+      </view>
+      <view wx:else id="message-{{item.id}}" class="chat-row chat-row-user">
+        <view class="avatar-spacer"></view>
+        <view class="chat-bubble chat-bubble-user">{{item.text}}</view>
+        <view class="chat-avatar user-avatar">{{userAvatar}}</view>
+      </view>
+    </block>
+
+    <view wx:if="{{answering}}" id="loading-bubble" class="chat-row chat-row-assistant">
+      <view class="chat-avatar">EHS</view>
+      <view class="chat-bubble chat-bubble-assistant chat-loading">
+        <view class="chat-loading-dot"></view>
+        <view class="chat-loading-dot"></view>
+        <view class="chat-loading-dot"></view>
+        <text class="chat-loading-text">正在整理本地规则回答…</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="ai-composer">
+    <view class="ai-composer-inner">
+      <input
+        class="ai-input"
+        value="{{inputValue}}"
+        placeholder="输入安全问题，如：隐患整改流程"
+        placeholder-class="ai-input-placeholder"
+        confirm-type="send"
+        cursor-spacing="28"
+        maxlength="200"
+        disabled="{{answering}}"
+        bindinput="onInput"
+        bindconfirm="onSend"
+      />
+      <button class="ai-send {{canSend ? '' : 'ai-send-disabled'}}" size="mini" disabled="{{!canSend}}" bindtap="onSend">发送</button>
+    </view>
+    <view class="ai-composer-tip">本地规则演示 · 不连接后端 AI 服务 · 请勿输入敏感信息</view>
+  </view>
+</view>

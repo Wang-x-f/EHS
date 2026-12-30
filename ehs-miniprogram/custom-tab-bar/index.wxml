@@ -1,0 +1,24 @@
+<view class="tabbar">
+  <view class="tab-item {{selected===0?'active':''}}" data-path="/pages/home/home" bindtap="switchTab">
+    <image src="{{selected===0?list[0].activeIcon:list[0].icon}}" />
+    <text>工作台</text>
+  </view>
+  <view class="tab-item {{selected===1?'active':''}}" data-path="/pages/learning/learning" bindtap="switchTab">
+    <image src="{{selected===1?list[1].activeIcon:list[1].icon}}" />
+    <text>学习</text>
+  </view>
+  <view class="report-wrap">
+    <view class="report-btn" bindtap="report">
+      <text class="report-plus">+</text>
+      <text class="report-text">拍隐患</text>
+    </view>
+  </view>
+  <view class="tab-item {{selected===2?'active':''}}" data-path="/pages/messages/messages" bindtap="switchTab">
+    <image src="{{selected===2?list[2].activeIcon:list[2].icon}}" />
+    <text>消息</text>
+  </view>
+  <view class="tab-item {{selected===3?'active':''}}" data-path="/pages/mine/mine" bindtap="switchTab">
+    <image src="{{selected===3?list[3].activeIcon:list[3].icon}}" />
+    <text>我的</text>
+  </view>
+</view>

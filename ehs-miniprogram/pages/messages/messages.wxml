@@ -1,0 +1,61 @@
+<view class="page messages-page">
+  <view class="section">
+    <view class="panel between message-toolbar">
+      <view>
+        <view class="section-title">站内消息</view>
+        <view class="muted message-count">{{unreadCount ? unreadCount + ' 条未读消息' : '所有消息均已读'}}</view>
+      </view>
+      <button
+        class="message-read-all {{unreadCount === 0 ? 'btn-disabled' : 'btn-primary'}}"
+        size="mini"
+        disabled="{{loading || marking || unreadCount === 0}}"
+        bindtap="markAllRead"
+      >{{marking ? '处理中…' : '全部已读'}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="section panel empty message-state">正在加载消息…</view>
+  <view wx:elif="{{loadError}}" class="section panel message-state">
+    <view class="empty">{{loadError}}</view>
+    <button class="btn-plain message-retry" size="mini" bindtap="loadMessages">重新加载</button>
+  </view>
+  <view wx:elif="{{messages.length === 0}}" class="section panel empty message-state">暂无站内消息</view>
+
+  <block wx:else>
+    <view
+      wx:for="{{messages}}"
+      wx:key="id"
+      class="list-card message-card {{item.read ? '' : 'is-unread'}}"
+      data-id="{{item.id}}"
+      hover-class="message-card-hover"
+      bindtap="openDetail"
+    >
+      <view class="between message-meta-row">
+        <view class="message-tags">
+          <text class="tag {{item.typeTagClass}}">{{item.type}}</text>
+          <text class="pill {{item.read ? 'pill-green' : 'pill-orange'}}">{{item.read ? '已读' : '未读'}}</text>
+        </view>
+        <text class="message-time">{{item.time || '时间未知'}}</text>
+      </view>
+      <view class="list-title message-title">{{item.title}}</view>
+      <view class="list-meta message-content">{{item.content}}</view>
+      <view wx:if="{{!item.read}}" class="message-read-hint">点击查看详情</view>
+    </view>
+  </block>
+</view>
+
+<view wx:if="{{detailVisible && detail}}" class="modal-mask" bindtap="closeDetail">
+  <view class="modal-panel message-detail-panel" catchtap="noop">
+    <view class="modal-head">
+      <view class="modal-title">消息详情</view>
+      <view class="modal-close" bindtap="closeDetail">×</view>
+    </view>
+    <view class="message-detail-tags">
+      <text class="tag {{detail.typeTagClass}}">{{detail.type}}</text>
+      <text class="pill {{detail.read ? 'pill-green' : 'pill-orange'}}">{{detail.read ? '已读' : '未读'}}</text>
+    </view>
+    <view class="message-detail-title">{{detail.title}}</view>
+    <view class="message-detail-meta">{{detail.time || '时间未知'}} · {{detail.channel}}触达</view>
+    <view class="message-detail-content">{{detail.content}}</view>
+  </view>
+</view>

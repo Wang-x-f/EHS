@@ -1,0 +1,129 @@
+.messages-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.message-toolbar {
+  gap: 24rpx;
+}
+
+.message-count {
+  margin-top: 8rpx;
+}
+
+.message-read-all {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 24rpx;
+  line-height: 56rpx;
+  font-size: 24rpx;
+}
+
+.message-read-all::after,
+.message-retry::after {
+  border: none;
+}
+
+.message-state {
+  margin-top: 32rpx;
+}
+
+.message-retry {
+  display: block;
+  margin: 0 auto;
+  padding: 0 32rpx;
+  line-height: 60rpx;
+  font-size: 24rpx;
+}
+
+.message-card {
+  position: relative;
+  margin-top: 16rpx;
+  margin-bottom: 16rpx;
+  border-left: 6rpx solid transparent;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.message-card.is-unread {
+  border-left-color: #165DFF;
+}
+
+.message-card-hover {
+  background: #F7FAFF;
+}
+
+.message-meta-row {
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.message-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.message-time {
+  flex-shrink: 0;
+  color: #86909C;
+  font-size: 22rpx;
+  line-height: 36rpx;
+}
+
+.message-title {
+  margin-top: 18rpx;
+  padding-right: 12rpx;
+}
+
+.message-content {
+  margin-top: 12rpx;
+  color: #4E5969;
+  font-size: 26rpx;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.message-read-hint {
+  margin-top: 18rpx;
+  color: #165DFF;
+  font-size: 22rpx;
+  text-align: right;
+}
+
+.message-detail-panel {
+  min-height: 40vh;
+  padding-bottom: calc(28rpx + 130rpx + env(safe-area-inset-bottom));
+}
+
+.message-detail-tags {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.message-detail-title {
+  margin-top: 20rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #1D2129;
+  word-break: break-all;
+}
+
+.message-detail-meta {
+  margin-top: 12rpx;
+  color: #86909C;
+  font-size: 24rpx;
+}
+
+.message-detail-content {
+  margin-top: 24rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid #F0F2F5;
+  color: #1D2129;
+  font-size: 29rpx;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

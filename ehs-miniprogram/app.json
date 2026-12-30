@@ -1,0 +1,40 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/learning/learning",
+    "pages/messages/messages",
+    "pages/mine/mine",
+    "pages/hazard-report/hazard-report",
+    "pages/hazard-list/hazard-list",
+    "pages/hazard-detail/hazard-detail",
+    "pages/module-list/module-list",
+    "pages/approval/approval",
+    "pages/course/course",
+    "pages/exam/exam",
+    "pages/offline/offline",
+    "pages/todo/todo",
+    "pages/ai/ai"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#165DFF",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "EHS平台",
+    "backgroundColor": "#F4F7FC",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#86909C",
+    "selectedColor": "#165DFF",
+    "backgroundColor": "#FFFFFF",
+    "list": [
+      { "pagePath": "pages/home/home", "text": "工作台", "iconPath": "assets/tabs/home.png", "selectedIconPath": "assets/tabs/home-active.png" },
+      { "pagePath": "pages/learning/learning", "text": "学习", "iconPath": "assets/tabs/learning.png", "selectedIconPath": "assets/tabs/learning-active.png" },
+      { "pagePath": "pages/messages/messages", "text": "消息", "iconPath": "assets/tabs/message.png", "selectedIconPath": "assets/tabs/message-active.png" },
+      { "pagePath": "pages/mine/mine", "text": "我的", "iconPath": "assets/tabs/mine.png", "selectedIconPath": "assets/tabs/mine-active.png" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

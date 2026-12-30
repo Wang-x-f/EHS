@@ -1,0 +1,147 @@
+<view class="page home-page">
+  <block wx:if="{{viewMode==='admin'}}">
+    <view class="admin-hero">
+      <view class="brand-row">
+        <view class="brand-logo">EHS</view>
+        <view class="company-wrap" bindtap="switchCompany">
+          <view class="company-name">{{companyName}}</view>
+          <view class="company-sub">企业工作台 · 点击切换</view>
+        </view>
+        <view class="hero-msg" bindtap="goMessages">消息<text wx:if="{{unread}}" class="msg-dot">{{unread}}</text></view>
+      </view>
+      <view class="hero-search">
+        <text class="search-icon">⌕</text>
+        <input class="search-input" placeholder="搜索隐患、作业票、培训等功能" value="{{keyword}}" bindinput="onKeyword" confirm-type="search" bindconfirm="search" />
+        <text class="search-btn" bindtap="search">搜索</text>
+      </view>
+    </view>
+
+    <view class="stats-grid section">
+      <view class="stat-card" wx:for="{{stats}}" wx:key="label">
+        <view class="stat-icon" style="background:{{item.color}}">{{item.icon}}</view>
+        <view class="stat-value">{{item.value}}</view>
+        <view class="stat-label">{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="section panel">
+      <view class="section-head">
+        <view class="section-title">业务应用</view>
+        <text class="section-more" bindtap="switchView">切换员工视角 ›</text>
+      </view>
+      <view class="app-grid">
+        <view class="app-item" wx:for="{{adminApps}}" wx:key="code" data-item="{{item}}" bindtap="openApp">
+          <view class="app-icon-wrap">
+            <view class="app-icon" style="background:{{item.bg}}">{{item.icon}}</view>
+            <view wx:if="{{item.pending}}" class="app-badge">{{item.pending}}</view>
+          </view>
+          <view class="app-name">{{item.name}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section panel">
+      <view class="section-head">
+        <view class="section-title">今日日程</view>
+        <text class="section-more" bindtap="goTodo">全部待办 ›</text>
+      </view>
+      <view class="schedule-list" wx:if="{{schedules.length}}">
+        <view class="schedule-item" wx:for="{{schedules}}" wx:key="id">
+          <view class="schedule-time">{{item.time || item.startTime || '09:00'}}</view>
+          <view class="schedule-line"></view>
+          <view class="schedule-body">
+            <view class="schedule-title">{{item.title || item.content || '安全日程'}}</view>
+            <view class="schedule-meta">{{item.groupName || item.owner || '企业安全事项'}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="empty" wx:else>今日暂无日程</view>
+    </view>
+
+    <view class="section panel permit-panel">
+      <view class="section-head">
+        <view class="section-title">作业票概览</view>
+        <text class="section-more" data-item="{{adminApps[1]}}" bindtap="openApp">查看全部 ›</text>
+      </view>
+      <view class="permit-grid">
+        <view class="permit-item"><view class="permit-num">0</view><view class="muted">待审批</view></view>
+        <view class="permit-item"><view class="permit-num">0</view><view class="muted">待作业</view></view>
+        <view class="permit-item"><view class="permit-num">0</view><view class="muted">作业中</view></view>
+        <view class="permit-item"><view class="permit-num">0</view><view class="muted">待验收</view></view>
+      </view>
+    </view>
+
+    <view class="section panel">
+      <view class="section-head"><view class="section-title">快捷工具</view></view>
+      <view class="tool-grid">
+        <view class="tool-item" wx:for="{{quickApps}}" wx:key="code" data-item="{{item}}" bindtap="openApp">
+          <view class="tool-icon" style="color:{{item.bg}};background:{{item.bg}}18">{{item.icon}}</view>
+          <view>{{item.name}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="member-hero">
+      <view class="member-top">
+        <view class="member-avatar">{{user.realName ? user.realName[0] : '员'}}</view>
+        <view class="member-info">
+          <view class="member-name">{{user.realName || '企业成员'}}</view>
+          <view class="member-sub">{{user.groupName || 'EHS平台'}} · {{user.roleName || '员工'}}</view>
+        </view>
+        <view wx:if="{{isApprover}}" class="member-switch" bindtap="switchView">切换视角</view>
+      </view>
+      <view class="member-points">
+        <view><text class="points-num">120</text><text class="points-label">安全积分</text></view>
+        <view><text class="points-num">6</text><text class="points-label">本月排名</text></view>
+        <view><text class="points-num">3</text><text class="points-label">待办事项</text></view>
+      </view>
+      <view class="learn-actions">
+        <view class="learn-action study" data-tab="课程学习" bindtap="goLearning">
+          <view class="learn-icon">学</view><view><view class="learn-title">开始学习</view><view class="learn-sub">继续我的安全课程</view></view><text class="learn-arrow">›</text>
+        </view>
+        <view class="learn-action exam" data-tab="考试" bindtap="goLearning">
+          <view class="learn-icon">考</view><view><view class="learn-title">去考试</view><view class="learn-sub">完成阶段安全测评</view></view><text class="learn-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section panel">
+      <view class="section-head">
+        <view class="section-title">应用中心</view>
+        <text class="section-more" bindtap="goTodo">我的待办 ›</text>
+      </view>
+      <view class="app-grid member-app-grid">
+        <view class="app-item" wx:for="{{memberApps}}" wx:key="code" data-item="{{item}}" bindtap="openApp">
+          <view class="app-icon-wrap">
+            <view class="app-icon" style="background:{{item.bg}}">{{item.icon}}</view>
+            <view wx:if="{{item.pending}}" class="app-badge">{{item.pending}}</view>
+          </view>
+          <view class="app-name">{{item.name}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section panel notice-panel" bindtap="goMessages">
+      <view class="notice-icon">告</view>
+      <view class="notice-body">
+        <view class="notice-title">2026 年度安全生产责任书签署与隐患闭环专项督办</view>
+        <view class="notice-meta">企业公告 · 请及时查收</view>
+      </view>
+      <text class="notice-arrow">›</text>
+    </view>
+  </block>
+
+  <view class="modal-mask" wx:if="{{showMore}}" bindtap="closeMore">
+    <view class="modal-panel more-panel" catchtap="noop">
+      <view class="modal-head"><view class="modal-title">全部应用</view><view class="modal-close" bindtap="closeMore">×</view></view>
+      <view class="app-grid">
+        <view class="app-item" wx:for="{{moreApps}}" wx:key="code" data-item="{{item}}" bindtap="openMore">
+          <view class="app-icon" style="background:{{item.bg}}">{{item.icon}}</view>
+          <view class="app-name">{{item.name}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

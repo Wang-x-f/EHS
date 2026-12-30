@@ -1,0 +1,24 @@
+# 依赖（8291 个文件，索引的主要开销）
+node_modules/
+**/node_modules/
+
+# 构建产物
+dist/
+target/
+**/target/
+*.class
+
+# 运行时数据
+data/
+**/data/*.mv.db
+**/data/*.trace.db
+
+# 日志与缓存
+*.log
+*.tsbuildinfo
+.cache/
+
+# IDE 与系统文件
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,45 @@
+<view class="page learning-page">
+  <view class="learning-hero">
+    <view class="learning-hero-title">安全学习中心</view>
+    <view class="learning-hero-sub">持续学习，让每一项操作更安全</view>
+    <view class="learning-stats">
+      <view><text class="learning-stat-num">6.5h</text><text class="learning-stat-label">本周学习</text></view>
+      <view><text class="learning-stat-num">4</text><text class="learning-stat-label">在学课程</text></view>
+      <view><text class="learning-stat-num">3</text><text class="learning-stat-label">待完成考试</text></view>
+      <view><text class="learning-stat-num">5天</text><text class="learning-stat-label">连续学习</text></view>
+    </view>
+  </view>
+
+  <view class="status-tabs learning-tabs">
+    <view wx:for="{{tabs}}" wx:key="*this" class="status-tab {{tab===item?'on':''}}" data-v="{{item}}" bindtap="pick">{{item}}</view>
+  </view>
+
+  <scroll-view class="filter-tabs" scroll-x enhanced show-scrollbar="{{false}}">
+    <view wx:for="{{statusTabs}}" wx:key="value" class="filter-tab {{statusFilter===item.value?'on':''}}" data-value="{{item.value}}" bindtap="filterStatus">
+      {{item.label}}<text class="filter-count">{{item.count}}</text>
+    </view>
+  </scroll-view>
+
+  <view class="section">
+    <view class="section-head">
+      <view class="section-title">{{tab}}</view>
+      <text class="section-more">{{rows.length}} 项</text>
+    </view>
+    <view class="learning-card" wx:for="{{rows}}" wx:key="id">
+      <view class="learning-card-top">
+        <view class="course-icon {{tab==='考试'?'exam-icon':(tab==='线下培训'?'offline-icon':'')}}">{{tab==='考试'?'考':(tab==='线下培训'?'培':'学')}}</view>
+        <view class="course-body">
+          <view class="course-title">{{item.title}}</view>
+          <view class="course-meta">{{item.code}} · {{item.hours || 4}} 学时 · {{item.groupName}}</view>
+        </view>
+      </view>
+      <view class="learning-card-bottom">
+        <text class="tag {{item.status==='进行中'?'tag-blue':(item.status==='未开始'?'tag-gray':'tag-orange')}}">{{item.status}}</text>
+        <button size="mini" class="{{item.status==='进行中'?'btn-primary':'btn-disabled'}}" disabled="{{item.status!=='进行中'}}" data-item="{{item}}" bindtap="open">
+          {{item.status==='未开始' ? '未开始 · 暂不可进入' : (item.status!=='进行中' ? '已结束 · 不可操作' : (tab==='考试' ? '开始答题' : (tab==='线下培训' ? '报名 / 签到' : '继续学习')))}}
+        </button>
+      </view>
+    </view>
+    <view class="panel empty" wx:if="{{!rows.length}}">暂无{{statusFilter==='全部'?'':statusFilter}}{{tab}}任务</view>
+  </view>
+</view>

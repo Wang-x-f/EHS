@@ -1,0 +1,232 @@
+<view class="page module-page">
+  <view class="panel module-heading">
+    <view class="module-heading-main">
+      <view class="module-title">{{moduleName}}</view>
+      <view class="muted">共 {{total}} 条记录<span wx:if="{{recordType}}"> · 类型 {{recordType}}</span></view>
+    </view>
+    <button wx:if="{{canCreate && meta && !loading}}" size="mini" class="btn-primary add-button" bindtap="openCreate">＋ 新增</button>
+  </view>
+
+  <view class="section module-toolbar">
+    <view class="search-bar">
+      <input class="search-input" value="{{keyword}}" placeholder="搜索编号、名称、负责人" confirm-type="search" bindinput="handleKeywordInput" bindconfirm="applySearch" />
+      <view wx:if="{{keyword}}" class="search-clear" bindtap="clearSearch">×</view>
+      <button size="mini" class="btn-primary search-button" bindtap="applySearch">搜索</button>
+    </view>
+  </view>
+
+  <view class="module-filters">
+    <view class="filter-chip {{mineOnly ? 'on' : ''}}" bindtap="toggleMine">仅看我负责的</view>
+    <view class="filter-chip {{range3m ? 'on' : ''}}" bindtap="toggleRange">近三月</view>
+  </view>
+
+  <view wx:if="{{statusTabs.length > 1}}" class="status-tabs">
+    <view wx:for="{{statusTabs}}" wx:key="value" class="status-tab {{activeStatus === item.value ? 'on' : ''}}" data-value="{{item.value}}" bindtap="selectStatus">
+      {{item.label}}<text class="tab-count">{{item.count}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="panel state-panel">
+    <view class="loading-dot"></view>
+    <view class="muted">正在加载台账...</view>
+  </view>
+
+  <view wx:elif="{{pageError}}" class="panel state-panel">
+    <view class="state-title">加载失败</view>
+    <view class="muted state-message">{{pageError}}</view>
+    <button size="mini" class="btn-plain" bindtap="retryPage">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{listError}}" class="panel state-panel error-panel">
+      <view class="muted">{{listError}}</view>
+      <button size="mini" class="btn-plain" bindtap="retryList">重试</button>
+    </view>
+
+    <view wx:for="{{rows}}" wx:key="id" class="list-card record-card" data-id="{{item.id}}" bindtap="openDetail" hover-class="record-card-hover">
+      <view class="between record-card-head">
+        <view class="row card-tags">
+          <text class="tag tag-blue">{{item.code || '未编号'}}</text>
+          <text wx:if="{{item.recordType}}" class="tag tag-gray">{{item.recordType}}</text>
+        </view>
+        <text class="tag {{item.statusClass || 'tag-orange'}}">{{item.status || '未知状态'}}</text>
+      </view>
+      <view class="list-title record-title">{{item.title || '未命名记录'}}</view>
+      <view wx:if="{{item.groupName || item.owner || item.area}}" class="list-meta record-meta">
+        <text wx:if="{{item.groupName}}">{{item.groupName}}</text>
+        <text wx:if="{{item.owner}}"> · {{item.owner}}</text>
+        <text wx:if="{{item.area}}"> · {{item.area}}</text>
+      </view>
+      <view wx:if="{{item.dueDate || item.overdue}}" class="between record-footer">
+        <text class="muted">截止日期 {{item.dueDate || '—'}}</text>
+        <text wx:if="{{item.overdue}}" class="tag tag-red">已超期</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="empty">正在加载更多...</view>
+    <view wx:elif="{{hasMore}}" class="empty">上拉加载更多</view>
+    <view wx:elif="{{!listError && !rows.length}}" class="panel empty empty-panel">
+      <view class="empty-title">{{keyword || activeStatus ? '没有匹配的记录' : '暂无业务记录'}}</view>
+      <view class="muted">{{keyword || activeStatus ? '请调整关键字或状态后重试' : '点击右上角新增第一条记录'}}</view>
+    </view>
+  </block>
+</view>
+
+<view wx:if="{{detailVisible}}" class="modal-mask" bindtap="closeDetail">
+  <view class="modal-panel detail-panel" catchtap="noop">
+    <view class="modal-head">
+      <view class="modal-title">记录详情</view>
+      <view class="modal-close" bindtap="closeDetail">×</view>
+    </view>
+
+    <view wx:if="{{detailLoading}}" class="panel state-panel">
+      <view class="loading-dot"></view>
+      <view class="muted">正在加载详情...</view>
+    </view>
+
+    <view wx:elif="{{detailError && !detail}}" class="panel state-panel">
+      <view class="state-title">详情加载失败</view>
+      <view class="muted state-message">{{detailError}}</view>
+      <button size="mini" class="btn-plain" bindtap="retryDetail">重试</button>
+    </view>
+
+    <block wx:elif="{{detail}}">
+      <view class="panel detail-hero">
+        <view class="between">
+          <text class="tag tag-blue">{{detail.code || '未编号'}}</text>
+          <text class="tag {{detail.statusClass || 'tag-orange'}}">{{detail.status || '未知状态'}}</text>
+        </view>
+        <view class="detail-title">{{detail.title || '未命名记录'}}</view>
+        <view wx:if="{{detail.groupName || detail.owner || detail.area}}" class="muted">
+          {{detail.groupName || '—'}} · {{detail.owner || '—'}} · {{detail.area || '—'}}
+        </view>
+      </view>
+
+      <view wx:if="{{detailError}}" class="panel error-panel detail-error">{{detailError}}</view>
+
+      <view class="panel drawer-section">
+        <view class="section-title drawer-section-title">业务信息</view>
+        <view wx:for="{{detailFields}}" wx:key="key" class="kv">
+          <view class="kv-label">{{item.label}}</view>
+          <view class="kv-value detail-value">
+            <text wx:if="{{item.type === 'color' && item.value !== '—'}}" class="color-dot" style="background:{{item.value}};"></text>
+            <text>{{item.value}}</text>
+          </view>
+        </view>
+        <block wx:for="{{detailFields}}" wx:key="key" wx:for-item="field">
+          <image wx:if="{{field.preview}}" src="{{field.value}}" mode="aspectFill" class="detail-image" data-url="{{field.value}}" bindtap="previewImage" />
+        </block>
+      </view>
+
+      <view wx:if="{{detailActions.length}}" class="panel drawer-section">
+        <view class="section-title drawer-section-title">状态流转</view>
+        <view class="row action-wrap">
+          <button wx:for="{{detailActions}}" wx:key="to" size="mini" class="{{item.primary ? 'btn-primary' : 'btn-plain'}} {{item.danger ? 'danger-button' : ''}}" data-to="{{item.to}}" bindtap="selectTransition" disabled="{{transitioning}}">{{item.label}}</button>
+        </view>
+        <view wx:if="{{transitionTarget}}" class="transition-box">
+          <view class="form-label">流转至「{{transitionTarget}}」</view>
+          <block wx:if="{{showHazardAssign}}">
+            <view class="form-label">指定整改人 *</view>
+            <input class="form-input" value="{{transitionRectifier}}" placeholder="请输入整改责任人" bindinput="handleRectifierInput" />
+          </block>
+          <block wx:if="{{showHazardEvidence}}">
+            <view class="form-label">整改人 *</view>
+            <input class="form-input" value="{{transitionRectifier}}" placeholder="请输入实际整改人" bindinput="handleRectifierInput" />
+            <view class="form-label">整改描述 *</view>
+            <textarea class="form-textarea" value="{{transitionDesc}}" placeholder="请填写整改措施与完成情况" maxlength="500" bindinput="handleDescInput" />
+            <view class="form-label">整改后照片 *</view>
+            <input class="form-input" value="{{transitionAfter}}" placeholder="请输入整改后照片地址" bindinput="handleAfterInput" />
+          </block>
+          <textarea class="form-textarea" value="{{transitionComment}}" placeholder="填写审批意见或流转原因" maxlength="500" bindinput="handleTransitionComment" />
+          <view class="row form-actions">
+            <button size="mini" class="btn-plain" bindtap="cancelTransition" disabled="{{transitioning}}">取消</button>
+            <button size="mini" class="btn-primary" bindtap="doTransition" loading="{{transitioning}}" disabled="{{transitioning}}">确认流转</button>
+          </view>
+        </view>
+      </view>
+
+      <view class="panel drawer-section">
+        <view class="section-title drawer-section-title">操作时间轴</view>
+        <view wx:if="{{detailTimeline.length}}" class="timeline">
+          <view wx:for="{{detailTimeline}}" wx:key="key" class="timeline-item">
+            <view class="timeline-dot"></view>
+            <view class="timeline-content">
+              <view class="timeline-action">{{item.action || '状态更新'}}<text wx:if="{{item.toStatus}}" class="muted"> · {{item.fromStatus ? item.fromStatus + ' → ' : ''}}{{item.toStatus}}</text></view>
+              <view class="muted">{{item.operatorName || '系统'}}<text wx:if="{{item.time}}"> · {{item.time}}</text></view>
+              <view wx:if="{{item.comment}}" class="timeline-comment">{{item.comment}}</view>
+            </view>
+          </view>
+        </view>
+        <view wx:else class="empty">暂无流转记录</view>
+      </view>
+
+      <view class="row detail-footer">
+        <button wx:if="{{canDelete}}" size="mini" class="btn-plain danger-button" bindtap="confirmDelete" loading="{{deleting}}" disabled="{{deleting || transitioning}}">删除</button>
+        <button wx:if="{{canEdit}}" size="mini" class="btn-primary" bindtap="editDetail" disabled="{{transitioning}}">编辑</button>
+      </view>
+    </block>
+  </view>
+</view>
+
+<view wx:if="{{formVisible}}" class="modal-mask" bindtap="closeForm">
+  <view class="modal-panel form-panel" catchtap="noop">
+    <view class="modal-head">
+      <view class="modal-title">{{editingId ? '编辑' : '新增'}}{{moduleName}}</view>
+      <view class="modal-close" bindtap="closeForm">×</view>
+    </view>
+
+    <view wx:if="{{!formFields.length}}" class="empty">该模块暂未配置表单字段</view>
+
+    <view wx:for="{{formFields}}" wx:for-item="field" wx:for-index="fieldIndex" wx:key="key" class="form-item">
+      <view class="form-label">{{field.label}}<text wx:if="{{field.required}}" class="required-mark"> *</text></view>
+
+      <textarea wx:if="{{field.type === 'textarea'}}" class="form-textarea" value="{{field.value}}" placeholder="{{field.placeholder}}" maxlength="1000" disabled="{{saving}}" data-field="{{field.key}}" bindinput="handleFieldInput" />
+
+      <picker wx:elif="{{(field.type === 'select' || field.type === 'tree') && field.options.length}}" mode="selector" range="{{field.options}}" range-key="label" value="{{field.optionIndex}}" disabled="{{saving}}" data-index="{{fieldIndex}}" bindchange="handlePickerChange">
+        <view class="picker-field">
+          <text class="{{field.displayValue === '—' ? 'muted' : ''}}">{{field.displayValue}}</text>
+          <text class="picker-arrow">⌄</text>
+        </view>
+      </picker>
+
+      <picker wx:elif="{{field.type === 'date'}}" mode="date" value="{{field.value}}" disabled="{{saving}}" data-field="{{field.key}}" bindchange="handleDateChange">
+        <view class="picker-field">
+          <text class="{{field.value ? '' : 'muted'}}">{{field.value || '请选择日期'}}</text>
+          <text class="picker-arrow">⌄</text>
+        </view>
+      </picker>
+
+      <view wx:elif="{{field.type === 'switch'}}" class="switch-field">
+        <text class="muted">{{field.value ? '已开启' : '已关闭'}}</text>
+        <switch checked="{{field.value}}" color="#165DFF" disabled="{{saving}}" data-field="{{field.key}}" bindchange="handleSwitchChange" />
+      </view>
+
+      <input wx:elif="{{field.type === 'number'}}" class="form-input" type="number" value="{{field.value}}" placeholder="{{field.placeholder}}" disabled="{{saving}}" data-field="{{field.key}}" bindinput="handleFieldInput" />
+
+      <block wx:elif="{{field.type === 'image'}}">
+        <input class="form-input" value="{{field.value}}" placeholder="图片地址或说明" maxlength="500" disabled="{{saving}}" data-field="{{field.key}}" bindinput="handleFieldInput" />
+        <view class="field-hint">可填写图片 URL，也可先填写图片说明或待上传标记。</view>
+        <image wx:if="{{field.preview}}" src="{{field.value}}" mode="aspectFill" class="form-image" data-url="{{field.value}}" bindtap="previewImage" />
+      </block>
+
+      <block wx:elif="{{field.type === 'color'}}">
+        <view class="color-field">
+          <view class="color-preview" style="background:{{field.value || '#FFFFFF'}};"></view>
+          <input class="form-input color-input" value="{{field.value}}" placeholder="#165DFF" maxlength="20" disabled="{{saving}}" data-field="{{field.key}}" bindinput="handleFieldInput" />
+        </view>
+        <view class="color-presets">
+          <view wx:for="{{colorPresets}}" wx:for-item="color" wx:key="*this" class="color-preset {{field.value === color ? 'on' : ''}}" style="background:{{color}};" data-field="{{field.key}}" data-color="{{color}}" bindtap="chooseColor"></view>
+        </view>
+      </block>
+
+      <input wx:else class="form-input" value="{{field.value}}" placeholder="{{field.placeholder}}" maxlength="500" disabled="{{saving}}" data-field="{{field.key}}" bindinput="handleFieldInput" />
+      <view wx:if="{{field.type === 'tree' && !field.options.length}}" class="field-hint">组织树暂不可用，可手动填写分组名称或编号。</view>
+    </view>
+
+    <view wx:if="{{formError}}" class="panel error-panel form-error">{{formError}}</view>
+    <view class="row form-actions form-footer">
+      <button size="mini" class="btn-plain" bindtap="closeForm" disabled="{{saving}}">取消</button>
+      <button size="mini" class="{{saving || !formFields.length ? 'btn-disabled' : 'btn-primary'}}" bindtap="saveForm" loading="{{saving}}" disabled="{{saving || !formFields.length}}">保存</button>
+    </view>
+  </view>
+</view>

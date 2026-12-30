@@ -1,0 +1,2 @@
+.progress-bar { height: 16rpx; background: #E8ECF4; border-radius: 10rpx; overflow: hidden; }
+.progress-fill { height: 100%; background: #165DFF; border-radius: 10rpx; transition: width .3s; }

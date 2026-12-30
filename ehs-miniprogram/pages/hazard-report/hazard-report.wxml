@@ -1,0 +1,56 @@
+<view>
+  <view class="card">
+    <view class="title" style="margin-bottom:8rpx">隐患随手拍（目标 ≤60 秒）</view>
+    <view class="muted">拍照/选图 → 填描述 → 选整改人 → 提交</view>
+  </view>
+  <view class="card">
+    <view class="form-label">现场照片 <text class="danger">*</text></view>
+    <view class="photo-box" bindtap="choosePhoto">
+      <block wx:if="{{form.photo}}">
+        <image src="{{form.photo}}" mode="aspectFill" style="width:100%;height:100%;border-radius:14rpx" />
+      </block>
+      <block wx:else><view class="muted" style="text-align:center;margin-top:80rpx">点击拍照 / 从相册选择</view></block>
+    </view>
+    <view class="muted" style="margin-top:10rpx">AI 辅助识别描述与等级（结果仅供参考，可编辑）</view>
+  </view>
+  <view class="card">
+    <view class="form-item">
+      <view class="form-label">问题描述 <text class="danger">*</text></view>
+      <textarea class="form-input" placeholder="描述隐患位置、现象与风险" value="{{form.title}}" bindinput="onField" data-key="title" maxlength="200" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">隐患等级</view>
+      <view class="row">
+        <view wx:for="{{levels}}" wx:key="*this" class="level {{form.level===item?'on':''}}" data-v="{{item}}" bindtap="pickLevel">{{item}}</view>
+      </view>
+    </view>
+    <view class="form-item" wx:if="{{form.level==='重大'}}">
+      <view class="form-label">判定依据 / 参考法规 <text class="danger">*</text></view>
+      <input class="form-input" placeholder="重大隐患须关联法规条款或填写判定依据" value="{{form.lawRef}}" bindinput="onField" data-key="lawRef" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">隐患类型</view>
+      <picker mode="selector" range="{{types}}" bindchange="pickType">
+        <view class="form-input">{{form.hazardType || '请选择隐患类型'}}</view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <view class="form-label">指定整改人 <text class="danger">*</text></view>
+      <input class="form-input" placeholder="请输入整改人姓名" value="{{form.rectifier}}" bindinput="onField" data-key="rectifier" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">区域 / 位置</view>
+      <picker mode="selector" range="{{areas}}" bindchange="pickArea">
+        <view class="form-input">{{form.area || '请选择区域'}}</view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <view class="form-label">整改期限</view>
+      <picker mode="date" bindchange="pickDue"><view class="form-input">{{form.dueDate || '请选择截止日期'}}</view></picker>
+    </view>
+  </view>
+  <view class="row" style="margin:0 24rpx 40rpx;gap:20rpx">
+    <button style="flex:1" bindtap="saveDraft">保存离线草稿（{{draftCount}}）</button>
+    <button class="btn-primary" style="flex:2" loading="{{submitting}}" bindtap="submit">提交隐患</button>
+  </view>
+</view>
