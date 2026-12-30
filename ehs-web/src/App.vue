@@ -217,8 +217,7 @@ onMounted(async () => {
       tenantId.value = store.currentTenantId
       // 默认展开第一个含二级入口的菜单
       openGroup.value = store.menus[0]?.name || ''
-      const res = await api.todos()
-      store.unread = (res.data || []).filter((t: any) => t.status === '待处理').length
+      await store.refreshUnread()
     }
   } catch (e) { console.warn(e) }
 })

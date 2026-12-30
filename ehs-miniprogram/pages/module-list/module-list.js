@@ -159,10 +159,7 @@ Page({
         transitionTarget: '',
         transitionComment: '',
         transitionRectifier: '',
-        transitionDesc: '',
-        transitionAfter: '',
         showHazardAssign: false,
-        showHazardEvidence: false,
         transitioning: false,
         formVisible: false,
         editingId: 0,
@@ -384,9 +381,6 @@ Page({
             }).filter((item) => {
                 if (!item.to)
                     return false;
-                // 隐患待整改 → 待审核 由整改人通过「提交整改」完成；审批人侧不提供该流转
-                if (canApprove && this.data.module === 'hazard' && currentStatus === '待整改' && item.to === '待审核')
-                    return false;
                 if (canApprove)
                     return true;
                 // 员工 / 成员视角：只读角色与已办结记录不可流转，且仅开放整改 / 验收 / 签署类执行动作
@@ -438,8 +432,8 @@ Page({
         detailRequestId++;
         this.setData({
             detailVisible: false, detailId: 0, detailLoading: false,
-            transitionTarget: '', transitionComment: '', transitionRectifier: '', transitionDesc: '', transitionAfter: '',
-            showHazardAssign: false, showHazardEvidence: false
+            transitionTarget: '', transitionComment: '', transitionRectifier: '',
+            showHazardAssign: false
         });
     },
     retryDetail() {
@@ -450,34 +444,23 @@ Page({
         const target = text(event.currentTarget.dataset.to);
         const detail = this.data.detail || {};
         const current = text(detail.status);
-        const isHazard = this.data.module === 'hazard';
-        const showHazardAssign = isHazard && current === '待分配' && target === '待整改';
-        const showHazardEvidence = isHazard && current === '待整改' && target === '待审核';
+        const showHazardAssign = this.data.module === 'hazard' && current === '待分配' && target === '待整改';
         this.setData({
             transitionTarget: target,
             transitionComment: '',
             transitionRectifier: text(detail.rectifier || detail.owner),
-            transitionDesc: '',
-            transitionAfter: '',
             showHazardAssign,
-            showHazardEvidence,
             detailError: ''
         });
     },
     cancelTransition() {
-        this.setData({ transitionTarget: '', transitionComment: '', showHazardAssign: false, showHazardEvidence: false });
+        this.setData({ transitionTarget: '', transitionComment: '', showHazardAssign: false });
     },
     handleTransitionComment(event) {
         this.setData({ transitionComment: event.detail.value, detailError: '' });
     },
     handleRectifierInput(event) {
         this.setData({ transitionRectifier: event.detail.value, detailError: '' });
-    },
-    handleDescInput(event) {
-        this.setData({ transitionDesc: event.detail.value, detailError: '' });
-    },
-    handleAfterInput(event) {
-        this.setData({ transitionAfter: event.detail.value, detailError: '' });
     },
     async doTransition() {
         if (this.data.transitioning || !this.data.detail || !this.data.transitionTarget)
@@ -497,24 +480,22 @@ Page({
             this.setData({ detailError: '请指定整改责任人' });
             return;
         }
-        if (this.data.showHazardEvidence) {
-            if (!rectifier || !this.data.transitionDesc.trim() || !this.data.transitionAfter.trim()) {
-                this.setData({ detailError: '提交审核前必须填写整改人、整改描述并上传整改后照片' });
+        // 待整改 → 待审核：只校验整改人已提交的材料，不要求审批人代填
+        if (this.data.module === 'hazard' && current === '待整改' && target === '待审核') {
+            const d = this.data.detail;
+            if (!text(d.rectifyDesc).trim() || !text(d.rectifyAfter).trim()) {
+                this.setData({ detailError: '整改人尚未提交整改描述与整改后照片，暂不能审核' });
                 return;
             }
         }
         const body = { toStatus: target, comment };
-        if (this.data.showHazardAssign || this.data.showHazardEvidence)
+        if (this.data.showHazardAssign)
             body.rectifier = rectifier;
-        if (this.data.showHazardEvidence) {
-            body.rectifyDesc = this.data.transitionDesc.trim();
-            body.rectifyAfter = this.data.transitionAfter.trim();
-        }
         const id = this.data.detail.id;
         this.setData({ transitioning: true, detailError: '' });
         try {
             await request_1.api.transition(id, body);
-            this.setData({ transitionTarget: '', transitionComment: '', showHazardAssign: false, showHazardEvidence: false });
+            this.setData({ transitionTarget: '', transitionComment: '', showHazardAssign: false });
             wx.showToast({ title: '状态流转成功', icon: 'success' });
             await Promise.all([this.loadDetail(id, true), this.loadRecords(false)]);
         }

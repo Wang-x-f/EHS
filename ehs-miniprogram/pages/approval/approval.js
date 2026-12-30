@@ -42,9 +42,6 @@ Page({
             candidates = [];
         }
         candidates = [...new Set(candidates)].filter((s) => s !== d.status);
-        // 隐患待整改 → 待审核 由指定整改人提交整改材料完成，审批端不直接流转
-        if (code === 'hazard' && d.status === '待整改')
-            candidates = candidates.filter((s) => s !== '待审核');
         const APPROVE = /通过|完成|生效|关闭|签署|验收|作业/;
         const REJECT = /待整改|驳回|不通过|终止|取消|拉黑/;
         const actions = candidates.slice(0, 6).map((to) => ({

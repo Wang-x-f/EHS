@@ -36,6 +36,11 @@ public class SystemController {
     private final SysExportJobMapper exportJobMapper;
     private final SysScheduleMapper scheduleMapper;
     private final AuthService authService;
+    private final BizRecordMapper recordMapper;
+
+    /** 仍需人工跟进的状态集合 */
+    private static final Set<String> PENDING_STATUSES = Set.of(
+            "待分配", "待整改", "待审核", "待审批", "待处置", "待核实", "待签署", "待签名", "待签收", "待作业", "待验收");
 
     @GetMapping("/org/tree")
     public ApiResponse<List<Map<String, Object>>> orgTree() {
@@ -141,8 +146,50 @@ public class SystemController {
 
     @GetMapping("/messages")
     public ApiResponse<List<SysMessage>> messages() {
-        return ApiResponse.ok(messageMapper.selectList(visibleMessageQuery()
-                .orderByDesc(SysMessage::getCreateTime)));
+        List<SysMessage> msgs = messageMapper.selectList(visibleMessageQuery()
+                .orderByDesc(SysMessage::getCreateTime));
+        // 批量取关联单据状态，标记消息是否已处理（标题状态前缀 ≠ 单据当前状态 即已处理）
+        Map<Long, BizRecord> linked = linkedRecords(msgs);
+        for (SysMessage m : msgs) {
+            m.setHandled(isMessageHandled(m, linked));
+        }
+        return ApiResponse.ok(msgs);
+    }
+
+    private Map<Long, BizRecord> linkedRecords(List<SysMessage> msgs) {
+        Set<Long> ids = msgs.stream()
+                .map(m -> extractRecordId(m.getLink()))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (ids.isEmpty()) return Map.of();
+        return recordMapper.selectBatchIds(ids).stream()
+                .collect(Collectors.toMap(BizRecord::getId, r -> r));
+    }
+
+    private Long extractRecordId(String link) {
+        if (link == null || link.isBlank()) return null;
+        String[] parts = link.split("/");
+        if (parts.length < 2) return null;
+        try {
+            return Long.valueOf(parts[parts.length - 1]);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private boolean isMessageHandled(SysMessage m, Map<Long, BizRecord> linked) {
+        Long rid = extractRecordId(m.getLink());
+        if (rid == null) return false;
+        BizRecord r = linked.get(rid);
+        if (r == null || r.getStatus() == null) return true;
+        String status = r.getStatus();
+        String[] prefixes = {"待审批", "待审核", "待处置", "待核实", "待整改", "待分配", "待签收", "待签名", "待签署", "待作业", "待验收"};
+        if (m.getTitle() != null) {
+            for (String p : prefixes) {
+                if (m.getTitle().startsWith(p)) return !p.equals(status);
+            }
+        }
+        return !PENDING_STATUSES.contains(status);
     }
 
     @PostMapping("/messages/read")

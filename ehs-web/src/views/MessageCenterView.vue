@@ -28,7 +28,8 @@
               </div>
               <a-space>
                 <a-button v-if="!item.readFlag" size="mini" @click="markOne(item)">标为已读</a-button>
-                <a-button v-if="item.link" size="mini" type="primary" @click="goLink(item)">去处理</a-button>
+                <a-button v-if="item.link && !item.handled" size="mini" type="primary" @click="goLink(item)">去处理</a-button>
+                <a-tag v-else-if="item.link && item.handled" size="small" color="gray">已处理</a-tag>
               </a-space>
             </div>
           </a-list-item>
@@ -54,17 +55,22 @@ const list = computed(() => tab.value === 'inbox' ? rows.value : rows.value.filt
 
 async function load() {
   loading.value = true
-  try { rows.value = (await api.messages()).data || [] } finally { loading.value = false }
+  try {
+    rows.value = (await api.messages()).data || []
+    store.refreshUnread()
+  } finally { loading.value = false }
 }
 function format(t: any) { return t ? String(t).replace('T', ' ').slice(0, 16) : '' }
 async function markOne(m: any) { await api.readMessages([m.id]); await load() }
 async function markAll() { await api.readMessages(); Message.success('已全部标为已读'); await load() }
-function goLink(m: any) {
+async function goLink(m: any) {
+  if (!m.readFlag) { try { await api.readMessages([m.id]) } catch { } }
   const route = String(m.link || '')
   const code = route.split('/')[1]
   const mod = store.moduleByCode(code)
   if (mod) router.push(mod.route)
   else router.push('/todo-center')
+  store.refreshUnread()
 }
 onMounted(load)
 </script>

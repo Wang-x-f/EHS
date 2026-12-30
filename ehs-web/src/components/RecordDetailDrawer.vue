@@ -89,6 +89,8 @@ const rectifySubmitting = ref(false)
 const isHazard = computed(() => props.def?.code === 'hazard')
 // 待分配 → 待整改：分配整改责任人
 const showHazardAssign = computed(() => isHazard.value && props.detail?.status === '待分配' && transitionTarget.value === '待整改')
+// 待整改 → 待审核：只校验整改人已提交的材料，不要求审批人代填
+const showHazardReview = computed(() => isHazard.value && props.detail?.status === '待整改' && transitionTarget.value === '待审核')
 // 整改人提交整改：仅待整改的隐患、且当前用户是记录指定整改人 / 负责人时可见
 const canRectify = computed(() => {
   if (!isHazard.value || props.detail?.status !== '待整改') return false
@@ -113,8 +115,7 @@ const actions = computed(() => {
         !APPROVAL_DECISIONS.includes(s) && !MANAGEMENT_TARGETS.includes(s) && WORKER_TARGETS.includes(s))
     }
   }
-  // 隐患待整改 → 待审核 由整改人在「提交整改」表单完成，不在审批流转里重复提交材料
-  if (isHazard.value && st === '待整改') next = next.filter((s: string) => s !== '待审核')
+  // 隐患待整改 → 待审核：按钮保留，点击后校验整改材料（整改人亦可走「提交整改」表单）
   return next.map((s: string) => ({
     to: s,
     label: st === '待审核' && s === '审核通过' ? '审核通过'
@@ -163,6 +164,7 @@ async function doRectify() {
     Message.success('整改已提交，等待审核')
     rectifyForm.rectifyDesc = ''
     rectifyForm.rectifyAfter = ''
+    store.refreshUnread()
     emit('changed')
   } finally {
     rectifySubmitting.value = false
@@ -183,11 +185,18 @@ async function doTransition() {
     Message.warning('请指定整改责任人')
     return
   }
+  // 待整改 → 待审核：校验整改人是否已提交整改描述与整改后照片（审批人不代填）
+  if (showHazardReview.value
+      && (!String(props.detail.rectifyDesc || '').trim() || !String(props.detail.rectifyAfter || '').trim())) {
+    Message.warning('整改人尚未提交整改描述与整改后照片，暂不能审核')
+    return
+  }
   const body: any = { toStatus: transitionTarget.value, comment: comment.value }
   if (showHazardAssign.value) body.rectifier = extra.rectifier.trim()
   await api.transition(props.detail.id, body)
   Message.success('流转成功，待办与审计日志已同步')
   transitionTarget.value = ''
+  store.refreshUnread()
   emit('changed')
 }
 </script>

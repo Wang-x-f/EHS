@@ -129,14 +129,6 @@
             <view class="form-label">指定整改人 *</view>
             <input class="form-input" value="{{transitionRectifier}}" placeholder="请输入整改责任人" bindinput="handleRectifierInput" />
           </block>
-          <block wx:if="{{showHazardEvidence}}">
-            <view class="form-label">整改人 *</view>
-            <input class="form-input" value="{{transitionRectifier}}" placeholder="请输入实际整改人" bindinput="handleRectifierInput" />
-            <view class="form-label">整改描述 *</view>
-            <textarea class="form-textarea" value="{{transitionDesc}}" placeholder="请填写整改措施与完成情况" maxlength="500" bindinput="handleDescInput" />
-            <view class="form-label">整改后照片 *</view>
-            <input class="form-input" value="{{transitionAfter}}" placeholder="请输入整改后照片地址" bindinput="handleAfterInput" />
-          </block>
           <textarea class="form-textarea" value="{{transitionComment}}" placeholder="填写审批意见或流转原因" maxlength="500" bindinput="handleTransitionComment" />
           <view class="row form-actions">
             <button size="mini" class="btn-plain" bindtap="cancelTransition" disabled="{{transitioning}}">取消</button>

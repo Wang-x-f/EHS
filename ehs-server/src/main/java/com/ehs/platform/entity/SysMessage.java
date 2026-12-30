@@ -20,4 +20,7 @@ public class SysMessage {
     private LocalDateTime createTime;
     @TableLogic
     private Integer deleted;
+    /** 关联单据是否已处理（非持久化字段，查询时按记录状态计算） */
+    @TableField(exist = false)
+    private Boolean handled;
 }

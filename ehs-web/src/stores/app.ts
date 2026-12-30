@@ -67,6 +67,14 @@ export const useAppStore = defineStore('app', () => {
     localStorage.setItem('ehs_color_weak', colorWeak.value ? '1' : '0')
   }
 
+  /** 右上角角标 = 未读站内消息数（读消息 / 审批后调用以即时刷新） */
+  async function refreshUnread() {
+    try {
+      const res = await api.messages()
+      unread.value = (res.data || []).filter((m: any) => !m.readFlag).length
+    } catch { }
+  }
+
   function addTab(tab: TabItem) {
     if (!tabs.value.some(t => t.route === tab.route)) tabs.value.push(tab)
     activeTab.value = tab.route
@@ -118,7 +126,7 @@ export const useAppStore = defineStore('app', () => {
     token, user, tenants, currentTenantId, menus, modules, dicts, tabs, activeTab,
     colorWeak, unread, collapsed, drawerDomain, memberView, isApproverRole, isReadOnlyRole, isApprover,
     setMemberView,
-    init, loadMeta, loadMenus, refreshUser, applyColorWeak, addTab, closeTab,
+    init, loadMeta, loadMenus, refreshUser, applyColorWeak, refreshUnread, addTab, closeTab,
     closeOtherTabs, closeAllTabs, moduleByCode, menuByRoute, logout
   }
 })
